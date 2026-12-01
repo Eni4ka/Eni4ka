@@ -270,6 +270,66 @@
 
 ---
 
+## 9. Персональный подбор: настольные игры, экстремальный спорт, воспитание детей
+
+Исходные данные: вы любите настольные игры и экстремальные виды спорта, воспитываете троих детей.
+
+### 9.1. Оценка трёх тем
+
+| Тема | Спрос и деньги | Конкуренция | Ваше преимущество | Итог |
+|---|---|---|---|---|
+| **Воспитание детей** | Высокие. Родители платят дорого: Huckleberry Premium $119.99 в год, ИИ-коучи $70–80 в год. Sprouty (приложение о развитии малыша) заявляет ~$300 тыс. в месяц | Средняя. Много приложений для младенцев (сон, кормление), гораздо меньше для детей 3–12 лет и почти нет для многодетных семей. Приложения для домашних обязанностей слабые: у большинства ~1 тыс. скачиваний | **Максимальное.** Трое детей — это живая боль, бесплатное тестирование и аутентичный голос для маркетинга | **★★★★★** |
+| **Настольные игры** | Низкие у «компаньонов»: счётчики очков и помощники зарабатывают <$10 тыс. в месяц. Выше у **партийных игр на телефоне**: «Spy — Board Party Game» ~$50 тыс. в месяц (оценка AppGoblin) | ИИ-помощников по правилам уже ~10 (Geek AI, RuleBot, BG Rules и др.), рынок маленький. В партийных играх конкуренция есть, но лидеры слабые | Понимание механик и того, что делает игру весёлой | **★★★☆☆**, но ★★★★☆ в связке с семьёй (см. 9.2) |
+| **Экстремальный спорт** | Энтузиасты платят, но аудитория узкая и сезонная. Slopes дошёл до $1 млн ARR (годовой регулярной выручки) только за 9 лет | ИИ-тренеры по видео (сноуборд, скейт, скалолазание) массово появились в 2025–2026 годах: EDGIN, Ride, Skate AI, Bouldering AI и др. | Знание спорта и сообщества | **★★☆☆☆** как основное направление; ★★★☆☆ как одно приложение портфеля в вашем конкретном виде спорта |
+
+### 9.2. Рекомендованные направления
+
+**Направление №1 (главное): помощник для родителей детей 3–12 лет «без криков»**
+
+- **Боль.** Истерики, ссоры между детьми, отказ делать уроки и убираться, утренние сборы, время у экранов. В многодетной семье всё это умножается.
+- **Ядро MVP** (первой минимальной версии):
+  1. **«Что делать прямо сейчас»:** выбираете ситуацию и возраст ребёнка, получаете короткий скрипт фраз и действий, основанный на признанных подходах (позитивная дисциплина, «Как говорить, чтобы дети слушали»). ИИ адаптирует ответ под ваших детей.
+  2. **Семейная система обязанностей и наград:** справедливая ротация «чья очередь» между детьми, баллы, недельные итоги. Это то, чего не хватает многодетным.
+  3. **Профили детей** с возрастом и темпераментом. Советы персонализируются, ведётся журнал прогресса.
+- **Монетизация:** 3–7 дней триала, затем $49.99–79.99 в год или $9.99 в месяц, семейный доступ для второго родителя.
+- **Органика:** поисковые запросы «chore chart», «toddler tantrum», «sibling fighting», «parenting tips» плюс 20+ локализаций. В TikTok родительский контент вирусен, и агент может делать ролики-скрипты «что сказать, если…».
+- **Риски и защита:**
+  - Только поведенческие советы, без медицины и диагнозов.
+  - Дисклеймеры и кнопка «когда обратиться к специалисту».
+  - Приложение для родителей, **не** в детской категории (там запрещены внешние платежи и действуют строгие правила).
+- **Ваша роль:** 15–20 минут в неделю тестировать на своей семье и говорить агенту, что не работает. Сильнее всего маркетинг сработает, если вы станете «лицом» («папа троих детей сделал приложение»), но это опционально.
+
+**Направление №2: семейные партийные игры на одном телефоне** (связка настольных игр и детей)
+
+- **Идея.** Сборник оригинальных игр для компании: телефон передают по кругу, есть возрастные режимы (дети 6+, подростки, взрослые), ИИ генерирует наборы слов и заданий на десятках языков. Жанры: социальная дедукция (найди шпиона), объяснение слов, ассоциации, кооперативные задания для поездок.
+- **Почему:**
+  - игры быстрее всех доходят до $1k MRR;
+  - механика простая, агент собирает её хорошо, а контент генерирует сам;
+  - есть доказанный спрос (запросы «party games», «family games», «games for road trip»);
+  - вы знаете, что делает игру весёлой, и у вас есть тестовая группа из трёх детей.
+- **Монетизация:** бесплатно 2–3 игры, остальные игры и наборы контента открываются подпиской ($2.99 в неделю или $19.99–29.99 в год) или пожизненной покупкой. Рекламы нет: это семейный продукт, и родители это ценят.
+- **Риски:**
+  - Не копировать названия и правила известных игр (Spyfall, Alias, Codenames и т.п.: товарные знаки и правило 4.3). Механики должны быть оригинальными или заметно переработанными.
+  - Не позиционировать как детское приложение.
+
+**Направление №3 (опционально, одно приложение портфеля): ваш вид экстремального спорта**
+
+Вместо переполненного «ИИ-тренера по видео» лучше выбрать узкий инструмент для конкретной дисциплины:
+- журнал прыжков или полётов (парашютизм, парапланеризм) с подсчётом допусков;
+- оповещения о ветре и условиях на ваших споты (кайт, виндсёрф, парапланы);
+- чек-листы снаряжения и безопасности;
+- трекер прогресса трюков.
+
+Аудитория маленькая, но лояльная, и вы её знаете.
+
+### 9.3. Порядок запуска
+
+1. **Недели 1–4:** MVP направления №1 (родители) и направления №2 (семейные игры). Агент разрабатывает и публикует, вы тестируете на семье.
+2. **Недели 5–8:** ASO-итерации, локализации, ролики для соцсетей, A/B-тест пейволла. Отдельные «спутники»-приложения под узкие запросы (например, отдельное приложение «обязанности для детей»), каждое со своей функциональностью, чтобы не попасть под правило 4.3.
+3. **Недели 9–12:** удвоение усилий на лидере, запуск спортивного приложения, если первые два работают.
+
+---
+
 ## Источники
 
 - Appfigures / TechCrunch: [App downloads declined again in 2025, consumer spending ~$156B](https://techcrunch.com/2026/01/14/app-downloads-declined-again-in-2025-but-consumer-spending-soared-to-nearly-156b); [9to5Mac](https://9to5mac.com/2026/01/14/subscriptions-carried-app-economy-as-downloads-declined-in-2025-appfigures/)
@@ -284,6 +344,7 @@
 - Автоматизация публикации: [Apple WWDC25: App Store Connect API](https://developer.apple.com/videos/play/wwdc2025/324/?time=0); [App Store Connect CLI](https://github.com/ehmo/App-Store-Connect-CLI); [asc-mcp](https://mcpservers.org/servers/pofky/asc-mcp); [DEV: 5 iOS-приложений за 30 дней с Claude Code + fastlane](https://dev.to/snake_sun/how-i-shipped-5-ios-apps-in-30-days-as-a-solo-dev-claude-code-fastlane-asc-api-31kd)
 - Кейсы и ниши: [Cal AI → MyFitnessPal](https://www.eweek.com/de/news/myfitnesspal-acquires-cal-ai-teen-founders/); [ValueAdd: Cal AI $30M](https://valueaddvc.com/pulse/cal-ai-30m-revenue-myfitnesspal-acquisition-2026); [Trends.vc: Micro-App Portfolios](https://trends.vc/micro-app-portfolios-report-5-hit-rate-vibe-coded-exits-portfolio-os/); [Entrepreneur: no-code приложения в App Store](https://www.entrepreneur.com/business-news/entrepreneurs-who-arent-coding-are-flooding-apples-app-store-crazy-money); [TechCrunch: мобильный vibe coding](https://techcrunch.com/2025/09/23/dedicated-mobile-apps-for-vibe-coding-have-so-far-failed-to-gain-traction/); [DEV: прогноз для инди iOS Q3 2026](https://dev.to/snake_sun/indie-ios-q3-2026-forecast-where-the-indies-will-win-and-where-they-will-not-1ige)
 - Популярные темы: [Adapty: Puppr](https://adapty.io/paywall-library/puppr/); [Woofz (AppGoblin)](https://appgoblin.info/apps/1532020050); [Рынок приложений для дрессировки собак](https://pmarketresearch.com/?p=2436211); [TechTarget: GLP-1 gold rush](https://www.techtarget.com/virtualhealthcare/feature/Digital-health-companies-seek-lasting-edge-amid-GLP-1-gold-rush); [Pocketworks: рынок GLP-1-приложений](https://pocketworks-rebuild.netlify.app/resources/glp-apps-market-report/); [9to5Mac: рост неигровых категорий в Q2 2026](https://9to5mac.com/2026/08/11/report-non-gaming-apps-drove-mobile-spending-growth-in-q2-as-games-fell-4-5/)
+- Персональные темы: [Huckleberry (App Store)](https://apps.apple.com/us/app/huckleberry-baby-child/id1169136078); [Huckleberry: 5 млн семей (OCBJ)](https://www.ocbj.com/oc-homepage/berry-provides-specialized-expert-vetted-ai-to-help-with-babies-young-children/); [Starter Story: Sprouty](https://www.starterstory.com/stories/sprouty); [Brightr AI](https://apps.apple.com/lb/app/brightr-ai/id6761136858); [Betteroo: 5 000 платящих семей](https://www.webull.com/news/15418210489050112); [Sensor Tower: топ parenting-приложений США, Q4 2025](https://sensortower.com/blog/2025-q4-unified-top-5-parenting-revenue-us-60770e78241bc16eb81e8fcf); [Kikaroo (Google Play)](https://play.google.com/store/apps/details?id=app.kikaroo); [Spy — Board Party Game (AppGoblin)](https://appgoblin.info/apps/com.appsdevgames.spy); [Werewolf — Mafia Impostor (AppGoblin)](https://appgoblin.info/apps/6740009341); [Geek AI: Board Game Assistant](https://apps.apple.com/us/app/geek-ai-board-game-assistant/id6740344365); [RuleBot](https://apps.apple.com/us/app/-/id6756893934); [Dice Companions (AppGoblin)](https://appgoblin.info/apps/6725179954); [RevenueCat: Slopes $1M ARR](https://www.revenuecat.com/blog/slopes-from-indie-side-hustle-to-1m-in-arr-and-an-apple-design-award/); [EDGIN: AI Ski Coach](https://apps.apple.com/app/id6754226666); [Skate AI](https://apps.apple.com/us/app/skate-ai/id6769062952); [Bouldering AI](https://apps.apple.com/app/id6760506150)
 - Реклама и трафик: [Playwire: AdMob eCPM](https://www.playwire.com/blog/admob-ecpm-benchmarks-what-publishers-should-expect); [Playwire: калькулятор](https://www.playwire.com/blog/admob-revenue-calculator-estimate-your-apps-earning-potential); [RevenueCat: ИИ-креативы](https://www.revenuecat.com/blog/growth/ad-generated-ads-ugc); [Superscale: ИИ-UGC против обычного](https://www.superscale.ai/learn/ai-vs-traditional-ugc-complete-comparison)
 
 **Оговорки о данных.** Часть цифр (CPI, eCPM, выручка отдельных кейсов, 5% успешных запусков) взята из вендорских блогов и заявлений основателей. Их нужно воспринимать как ориентиры, а не как точные значения. Наиболее надёжны отчёты Appfigures, Sensor Tower, RevenueCat и официальные документы Apple и Google. Выборка RevenueCat включает только приложения, которые пользуются RevenueCat.
