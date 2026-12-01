@@ -249,6 +249,27 @@
 
 ---
 
+## 8. Популярные темы, к которым применима модель
+
+Принцип: **тема массовая, вход узкий.** Чем популярнее тема, тем больше у неё «длинного хвоста»: подзадач, под которые нет сильных приложений. Конкурировать в лоб с лидером темы (Duolingo, MyFitnessPal, PictureThis) не нужно. Нужно занять узкий запрос внутри темы.
+
+| Тема | Почему подходит | Узкие идеи для входа | Оценка |
+|---|---|---|---|
+| **Домашние животные** | Эмоциональная тема, владельцы охотно платят. Рынок приложений для дрессировки собак ~$350 млн в год, 55% из него — подписки. Лидеры зарабатывают скромно (Puppr ~$6 тыс. в месяц по оценкам), так что ниша не захвачена гигантами | ИИ-проверка здоровья по фото (кожа, глаза, зубы, «что съела собака — опасно ли?»); дрессировка под конкретную породу; «первые 90 дней со щенком или котёнком»; поведение кошек | ★★★★★ |
+| **Красота и стиль** | Photo & Video — самая «ИИ-шная» категория (61%), чаще всех доходит до $1k MRR. Темы вирусны в TikTok | Примерка причёсок и цвета волос; анализ цветотипа; капсульный гардероб по фото вещей; подбор оправы очков по форме лица | ★★★★☆ (высокий отток, нужен контент для соцсетей) |
+| **Сад, огород, растения** | Массовое хобби, сезонные всплески, понятная ценность ИИ по фото | Болезни и вредители по фото; уход за газоном; планировщик огорода под регион и климат; комнатные растения для владельцев кошек (токсичность) | ★★★★☆ |
+| **Автомобили** | Огромная аудитория, практическая польза | Расшифровка значков на приборной панели по фото; «сколько стоит машина» по фото; журнал обслуживания с напоминаниями; подготовка к экзамену на права для конкретной страны | ★★★★☆ |
+| **Питание и похудение** | Самый большой спрос и лучшая выручка на установку (Health & Fitness). Но с января 2026 года вышло 568+ GLP-1-приложений, конкуренция огромна | Узкие сценарии: меню для людей на GLP-1 (белок, малые порции); питание при конкретной диете (кето, низкий FODMAP); калории для конкретной кухни | ★★★☆☆ (переполнено, есть медицинские риски) |
+| **Рыбалка и охота** | Сильные сообщества, высокая лояльность | Определение рыбы по фото и региональные правила (размер, квоты); календарь клёва; журнал уловов | ★★★☆☆ |
+| **Родительство** | Родители маленьких детей платят охотно, у задач чёткая польза | Трекер сна и кормления; «что делать, если…» (с осторожностью: медицина); развивающие активности по возрасту. Важно: приложение для родителей, а не для детей (у детской категории свои запреты) | ★★★☆☆ |
+| **Эзотерика (гороскоп, таро, сонник)** | Огромный спрос, контент целиком генерирует ИИ | — | ★★☆☆☆ — Apple исторически относит гадания к перенасыщенным категориям в правиле 4.3, высокий риск отказа |
+
+**Рекомендация по популярным темам:** начать с **домашних животных** (лучший баланс спроса, готовности платить и слабой конкуренции). Вторые кандидаты — **сад и растения** и **автомобили**. Красоту и стиль брать, если готовы к регулярному контенту в TikTok (агент может делать его сам, но результат менее предсказуем).
+
+**Если тема вам близка**, это даёт преимущество, которого у агента нет: вы видите реальные боли аудитории, можете проверить качество результата и знаете, где эта аудитория собирается. Тогда стоит выбирать её даже при чуть меньшей оценке.
+
+---
+
 ## Источники
 
 - Appfigures / TechCrunch: [App downloads declined again in 2025, consumer spending ~$156B](https://techcrunch.com/2026/01/14/app-downloads-declined-again-in-2025-but-consumer-spending-soared-to-nearly-156b); [9to5Mac](https://9to5mac.com/2026/01/14/subscriptions-carried-app-economy-as-downloads-declined-in-2025-appfigures/)
@@ -262,6 +283,7 @@
 - Telegram: [Telegram Stars](https://telegram.org/blog/telegram-stars/kk?setln=en); [Mini App Bar, Paid Media](https://telegram.org/blog/mini-app-bar-paid-media-and-more/ko?setln=en); [Affiliate Programs](https://telegram.org/tour/affiliate-programs?setln=en); [The Block: Stars → TON](https://www.theblock.co/amp/post/303217/telegram-mini-app-developers-can-now-use-stars-to-get-ton-rewards-or-ad-discounts); [DEV: монетизация Mini Apps](https://dev.to/ton-adoption/monetizing-telegram-mini-apps-stars-revenue-and-ton-payments-24fk)
 - Автоматизация публикации: [Apple WWDC25: App Store Connect API](https://developer.apple.com/videos/play/wwdc2025/324/?time=0); [App Store Connect CLI](https://github.com/ehmo/App-Store-Connect-CLI); [asc-mcp](https://mcpservers.org/servers/pofky/asc-mcp); [DEV: 5 iOS-приложений за 30 дней с Claude Code + fastlane](https://dev.to/snake_sun/how-i-shipped-5-ios-apps-in-30-days-as-a-solo-dev-claude-code-fastlane-asc-api-31kd)
 - Кейсы и ниши: [Cal AI → MyFitnessPal](https://www.eweek.com/de/news/myfitnesspal-acquires-cal-ai-teen-founders/); [ValueAdd: Cal AI $30M](https://valueaddvc.com/pulse/cal-ai-30m-revenue-myfitnesspal-acquisition-2026); [Trends.vc: Micro-App Portfolios](https://trends.vc/micro-app-portfolios-report-5-hit-rate-vibe-coded-exits-portfolio-os/); [Entrepreneur: no-code приложения в App Store](https://www.entrepreneur.com/business-news/entrepreneurs-who-arent-coding-are-flooding-apples-app-store-crazy-money); [TechCrunch: мобильный vibe coding](https://techcrunch.com/2025/09/23/dedicated-mobile-apps-for-vibe-coding-have-so-far-failed-to-gain-traction/); [DEV: прогноз для инди iOS Q3 2026](https://dev.to/snake_sun/indie-ios-q3-2026-forecast-where-the-indies-will-win-and-where-they-will-not-1ige)
+- Популярные темы: [Adapty: Puppr](https://adapty.io/paywall-library/puppr/); [Woofz (AppGoblin)](https://appgoblin.info/apps/1532020050); [Рынок приложений для дрессировки собак](https://pmarketresearch.com/?p=2436211); [TechTarget: GLP-1 gold rush](https://www.techtarget.com/virtualhealthcare/feature/Digital-health-companies-seek-lasting-edge-amid-GLP-1-gold-rush); [Pocketworks: рынок GLP-1-приложений](https://pocketworks-rebuild.netlify.app/resources/glp-apps-market-report/); [9to5Mac: рост неигровых категорий в Q2 2026](https://9to5mac.com/2026/08/11/report-non-gaming-apps-drove-mobile-spending-growth-in-q2-as-games-fell-4-5/)
 - Реклама и трафик: [Playwire: AdMob eCPM](https://www.playwire.com/blog/admob-ecpm-benchmarks-what-publishers-should-expect); [Playwire: калькулятор](https://www.playwire.com/blog/admob-revenue-calculator-estimate-your-apps-earning-potential); [RevenueCat: ИИ-креативы](https://www.revenuecat.com/blog/growth/ad-generated-ads-ugc); [Superscale: ИИ-UGC против обычного](https://www.superscale.ai/learn/ai-vs-traditional-ugc-complete-comparison)
 
 **Оговорки о данных.** Часть цифр (CPI, eCPM, выручка отдельных кейсов, 5% успешных запусков) взята из вендорских блогов и заявлений основателей. Их нужно воспринимать как ориентиры, а не как точные значения. Наиболее надёжны отчёты Appfigures, Sensor Tower, RevenueCat и официальные документы Apple и Google. Выборка RevenueCat включает только приложения, которые пользуются RevenueCat.
