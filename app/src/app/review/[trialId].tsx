@@ -1,137 +1,182 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { getPlaybook } from '../../content';
 import { OUTCOME_LABELS } from '../../domain/ratings';
 import { ageFromBirthYear } from '../../domain/temperament';
+import { trialStatus } from '../../domain/trials';
 import type { Outcome } from '../../domain/types';
-import { trialDay, useAppStore } from '../../store/AppStore';
-import { Button, Chip, Muted, Screen } from '../../ui/components';
-import { colors, font, radius, space } from '../../ui/theme';
+import { useAppStore } from '../../store/AppStore';
+import { Button, DayStrip, Screen, T, daysLabel } from '../../ui/components';
+import { Icon } from '../../ui/icons';
+import { colors, ff, radius } from '../../ui/theme';
 
-const OUTCOMES: { value: Outcome; emoji: string; hint: string }[] = [
-  { value: 'helped', emoji: '✅', hint: 'Заметно лучше, чем было' },
-  { value: 'partly', emoji: '🌓', hint: 'Есть улучшения, но не во всём' },
-  { value: 'not_helped', emoji: '❌', hint: 'Ничего не изменилось или стало хуже' },
+const OUTCOMES: { value: Outcome; hint: string }[] = [
+  { value: 'helped', hint: 'Заметно лучше, чем было' },
+  { value: 'partly', hint: 'Есть улучшения, но не во всём' },
+  { value: 'not_helped', hint: 'Ничего не изменилось или стало хуже' },
 ];
 
-const DAY_OPTIONS = [3, 7, 14, 21, 30];
-
 export default function ReviewScreen() {
-  const params = useLocalSearchParams<{ trialId: string; playbookId?: string }>();
-  const { trials, children, activeChild, submitReview } = useAppStore();
-  const trial = params.trialId !== 'none' ? trials.find((t) => t.id === params.trialId) : undefined;
-  const playbookId = trial?.playbookId ?? params.playbookId ?? '';
-  const playbook = getPlaybook(playbookId);
-  const child = trial ? children.find((c) => c.id === trial.childId) : activeChild;
+  const { trialId, early } = useLocalSearchParams<{ trialId: string; early?: string }>();
+  const { trials, children, submitReview } = useAppStore();
+  const trial = trials.find((t) => t.id === trialId);
+  const playbook = trial ? getPlaybook(trial.playbookId) : undefined;
+  const child = trial ? children.find((c) => c.id === trial.childId) : undefined;
 
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(early ? 'not_helped' : null);
   const [stars, setStars] = useState(0);
   const [text, setText] = useState('');
-  const [days, setDays] = useState<number | null>(trial ? Math.max(1, trialDay(trial)) : null);
   const [saving, setSaving] = useState(false);
 
-  if (!playbook || !child) {
+  if (!trial || !playbook || !child) {
     return (
       <Screen>
-        <Muted>Не удалось открыть оценку.</Muted>
+        <T v="small">Оценку можно оставить только после начатой пробы.</T>
       </Screen>
     );
   }
 
-  const canSubmit = outcome && stars > 0 && days && !saving;
+  const st = trialStatus(trial, playbook.trialDays);
+  const triedDays = Math.max(1, st.day);
+  const canSubmit = Boolean(outcome && stars > 0 && !saving);
 
   const submit = async () => {
-    if (!canSubmit) return;
+    if (!outcome || stars === 0) return;
     setSaving(true);
     await submitReview({
-      trialId: trial?.id,
+      trialId: trial.id,
       playbookId: playbook.id,
       childAge: ageFromBirthYear(child.birthYear),
       traits: child.traits,
       outcome,
       stars,
       text,
-      triedDays: days,
+      triedDays,
     });
-    router.back();
+    router.replace(`/playbook/${playbook.id}`);
   };
 
   return (
-    <Screen>
-      <Muted>{child.name}</Muted>
-      <Text style={[font.h2, { marginBottom: space.lg }]}>{playbook.title}</Text>
+    <Screen
+      footer={
+        <>
+          <Button title="Отправить оценку" onPress={submit} disabled={!canSubmit} />
+          {!canSubmit && !saving && <T v="small" style={{ textAlign: 'center', marginTop: 6 }}>Выберите результат и поставьте звёзды</T>}
+        </>
+      }
+    >
+      <T v="smallBold">{`${playbook.title.split(':')[0]} · ${child.name} · ${daysLabel(triedDays)}`}</T>
+      <T v="h1">{early ? 'Завершить пробу' : 'Подведём итог'}</T>
 
-      <Text style={[font.h3, { marginBottom: space.sm }]}>Помогло?</Text>
+      <View style={styles.summary}>
+        <DayStrip cells={st.cells} height={12} />
+        <T v="small" style={{ fontSize: 14 }}>{`Ваши отметки: лучше — ${st.counts.good}, так же — ${st.counts.ok}, хуже — ${st.counts.bad}`}</T>
+      </View>
+
+      <T v="h2" style={{ fontSize: 18 }}>
+        Схема помогла?
+      </T>
       {OUTCOMES.map((o) => {
-        const selected = outcome === o.value;
+        const on = outcome === o.value;
         return (
           <Pressable
             key={o.value}
             onPress={() => setOutcome(o.value)}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            style={{
-              padding: space.md,
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: selected ? colors.primary : colors.border,
-              backgroundColor: selected ? colors.primarySoft : colors.surface,
-              marginBottom: space.sm,
-            }}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            style={[styles.opt, on && styles.optOn]}
           >
-            <Text style={[font.h3]}>
-              {o.emoji} {OUTCOME_LABELS[o.value]}
-            </Text>
-            <Muted>{o.hint}</Muted>
+            <View style={[styles.radio, on && styles.radioOn]} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.optText}>{OUTCOME_LABELS[o.value]}</Text>
+              <T v="small">{o.hint}</T>
+            </View>
           </Pressable>
         );
       })}
 
-      <Text style={[font.h3, { marginTop: space.lg, marginBottom: space.sm }]}>Общая оценка схемы</Text>
-      <View style={{ flexDirection: 'row' }}>
+      <T v="h2" style={{ fontSize: 18 }}>
+        Оценка
+      </T>
+      <View style={{ flexDirection: 'row', gap: 2 }} accessibilityRole="radiogroup">
         {[1, 2, 3, 4, 5].map((n) => (
-          <Pressable key={n} onPress={() => setStars(n)} accessibilityRole="button" accessibilityLabel={`${n} из 5`} hitSlop={6}>
-            <Text style={{ fontSize: 36, color: n <= stars ? colors.accent : colors.border, marginRight: space.sm }}>★</Text>
+          <Pressable
+            key={n}
+            onPress={() => setStars(n)}
+            accessibilityRole="radio"
+            accessibilityLabel={`${n} из 5`}
+            accessibilityState={{ selected: stars === n }}
+            style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+          >
+            {n <= stars ? (
+              <Icon name="star" size={34} color={colors.accent} filled />
+            ) : (
+              <Icon name="star" size={34} color="#B8AFA3" strokeWidth={1.6} />
+            )}
           </Pressable>
         ))}
       </View>
 
-      {!trial && (
-        <>
-          <Text style={[font.h3, { marginTop: space.lg, marginBottom: space.sm }]}>Сколько дней пробовали?</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            {DAY_OPTIONS.map((d) => (
-              <Chip key={d} label={d === 30 ? '30+' : String(d)} selected={days === d} onPress={() => setDays(d)} />
-            ))}
-          </View>
-        </>
-      )}
-
-      <Text style={[font.h3, { marginTop: space.lg, marginBottom: space.sm }]}>Отзыв (необязательно)</Text>
+      <T v="bodyBold">
+        Что сработало, а что нет? <T v="small" style={{ fontSize: 15 }}>— по желанию</T>
+      </T>
       <TextInput
         value={text}
         onChangeText={setText}
         multiline
-        maxLength={1000}
-        placeholder="Что сработало, что нет, какой совет дали бы другим родителям?"
+        placeholder="Например: первые три вечера было тяжело, потом стало легче"
         placeholderTextColor={colors.textMuted}
-        style={{
-          minHeight: 110,
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderRadius: radius.md,
-          padding: space.md,
-          fontSize: 15,
-          textAlignVertical: 'top',
-          color: colors.text,
-        }}
+        style={styles.input}
+        accessibilityLabel="Текст отзыва"
+        maxLength={1000}
       />
-      <Muted>Отзыв анонимный: мы сохраняем только возраст и профиль темперамента ребёнка, без имени.</Muted>
-      <View style={{ height: space.lg }} />
-      <Button title="Сохранить оценку" onPress={submit} disabled={!canSubmit} />
+      <T v="small">В оценку попадут только возраст и портрет характера, без имени.</T>
+      <Button title="Подобрать следующую схему" variant="ghost" onPress={() => router.navigate('/')} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  summary: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    gap: 8,
+  },
+  opt: {
+    minHeight: 60,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  optOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  optText: { fontFamily: ff.extrabold, fontSize: 16, color: colors.text },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#B8AFA3' },
+  radioOn: { borderWidth: 6, borderColor: colors.primary },
+  input: {
+    minHeight: 88,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 12,
+    fontSize: 15,
+    lineHeight: 21,
+    fontFamily: ff.regular,
+    color: colors.text,
+    textAlignVertical: 'top',
+  },
+});

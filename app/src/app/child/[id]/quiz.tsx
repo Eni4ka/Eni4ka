@@ -1,11 +1,12 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ANSWER_LABELS, QUIZ, scoreQuiz } from '../../../domain/temperament';
 import { useAppStore } from '../../../store/AppStore';
-import { Button, Muted, Screen } from '../../../ui/components';
-import { colors, font, radius, space } from '../../../ui/theme';
+import { Button, Screen, T } from '../../../ui/components';
+import { Icon } from '../../../ui/icons';
+import { colors, ff, radius } from '../../../ui/theme';
 
 export default function Quiz() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -17,7 +18,7 @@ export default function Quiz() {
   if (!child) {
     return (
       <Screen>
-        <Muted>Ребёнок не найден.</Muted>
+        <T v="small">Ребёнок не найден.</T>
       </Screen>
     );
   }
@@ -30,30 +31,32 @@ export default function Quiz() {
     setAnswers(next);
     if (isLast) {
       setChildTraits(child.id, scoreQuiz(next));
-      router.replace(`/child/${child.id}`);
+      router.replace(`/child/${child.id}?fresh=1`);
     } else {
-      setIndex(index + 1);
+      setTimeout(() => setIndex((i) => Math.min(i + 1, QUIZ.length - 1)), 120);
     }
   };
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: `Темперамент: ${child.name}` }} />
-      <Muted>
-        Вопрос {index + 1} из {QUIZ.length}
-      </Muted>
-      <View style={{ height: 6, backgroundColor: colors.surfaceMuted, borderRadius: 3, marginVertical: space.md }}>
-        <View
-          style={{
-            height: 6,
-            width: `${((index + 1) / QUIZ.length) * 100}%`,
-            backgroundColor: colors.primary,
-            borderRadius: 3,
-          }}
-        />
+      <Stack.Screen
+        options={{
+          title: `Характер: ${child.name}`,
+          headerRight: () => (
+            <Pressable onPress={() => router.replace('/')} accessibilityRole="button" hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={{ fontFamily: ff.bold, fontSize: 15, color: colors.primary }}>Позже</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <T v="smallBold">{`Вопрос ${index + 1} из ${QUIZ.length} · около 2 минут`}</T>
+      <View style={{ height: 6, backgroundColor: colors.surfaceMuted, borderRadius: 3 }}>
+        <View style={{ height: 6, width: `${((index + 1) / QUIZ.length) * 100}%`, backgroundColor: colors.primary, borderRadius: 3 }} />
       </View>
-      <Muted>Насколько это верно для вашего ребёнка ({child.name})?</Muted>
-      <Text style={[font.h2, { marginVertical: space.lg, lineHeight: 28 }]}>{question.text}</Text>
+      <T v="small" style={{ fontSize: 15, marginTop: 16 }}>{`Насколько это верно для ребёнка (${child.name})?`}</T>
+      <T v="h1" style={{ fontSize: 24, marginBottom: 8 }}>
+        {question.text}
+      </T>
 
       {ANSWER_LABELS.map((label, i) => {
         const value = i + 1;
@@ -63,26 +66,33 @@ export default function Quiz() {
             key={label}
             onPress={() => answer(value)}
             accessibilityRole="button"
-            style={({ pressed }) => ({
-              padding: space.lg,
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: selected ? colors.primary : colors.border,
-              backgroundColor: selected ? colors.primarySoft : colors.surface,
-              marginBottom: space.sm,
-              opacity: pressed ? 0.8 : 1,
-            })}
+            accessibilityState={{ selected }}
+            style={({ pressed }) => [styles.opt, (selected || pressed) && styles.optOn]}
           >
-            <Text style={[font.body, { fontWeight: '600' }]}>{label}</Text>
+            <Text style={styles.optText}>{label}</Text>
+            {selected ? <Icon name="check" size={22} color={colors.primary} strokeWidth={2.5} /> : null}
           </Pressable>
         );
       })}
 
-      {index > 0 && <Button title="← Предыдущий вопрос" variant="ghost" onPress={() => setIndex(index - 1)} />}
-      <Muted>
-        Тест основан на модели темперамента Томаса и Чесс. Это не диагноз, а подсказка, какие подходы скорее
-        подойдут вашему ребёнку.
-      </Muted>
+      {index > 0 && <Button title="← Предыдущий вопрос" variant="ghost" onPress={() => setIndex(index - 1)} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />}
+      <T v="small">Тест основан на модели темперамента Томаса и Чесс. Это подсказка, а не диагноз.</T>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  opt: {
+    minHeight: 56,
+    paddingHorizontal: 18,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  optOn: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  optText: { fontFamily: ff.bold, fontSize: 16, color: colors.text },
+});

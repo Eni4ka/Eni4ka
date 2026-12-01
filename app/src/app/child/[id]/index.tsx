@@ -1,84 +1,69 @@
-import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Alert, Platform, Text } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
 
-import { PLAYBOOKS } from '../../../content';
-import { recommend } from '../../../domain/recommend';
-import { TRAIT_KEYS, ageFromBirthYear, portrait } from '../../../domain/temperament';
+import { TRAIT_KEYS, ageFromBirthYear, portrait, portraitDescription } from '../../../domain/temperament';
 import { useAppStore } from '../../../store/AppStore';
-import { Body, Button, Card, Muted, Screen, SectionTitle, TraitBar, plural } from '../../../ui/components';
-import { font, space } from '../../../ui/theme';
+import { Button, Screen, T, TraitScale, ageLabel } from '../../../ui/components';
+import { colors, radius, space } from '../../../ui/theme';
 
-export default function ChildProfile() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { children, removeChild } = useAppStore();
+export default function ChildPortrait() {
+  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
+  const { children, setActiveChild } = useAppStore();
   const child = children.find((c) => c.id === id);
 
   if (!child) {
     return (
       <Screen>
-        <Muted>Ребёнок не найден.</Muted>
+        <T v="small">Ребёнок не найден.</T>
       </Screen>
     );
   }
 
   const age = ageFromBirthYear(child.birthYear);
-
-  const confirmRemove = () => {
-    const doRemove = () => {
-      removeChild(child.id);
-      router.replace('/');
-    };
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm?.(`Удалить профиль «${child.name}»?`)) doRemove();
-      return;
-    }
-    Alert.alert('Удалить профиль?', `Профиль «${child.name}» и все планы ребёнка будут удалены.`, [
-      { text: 'Отмена', style: 'cancel' },
-      { text: 'Удалить', style: 'destructive', onPress: doRemove },
-    ]);
+  const goHome = () => {
+    setActiveChild(child.id);
+    router.replace('/');
   };
 
+  if (!child.traits) {
+    return (
+      <Screen footer={<Button title="Пройти тест (2 минуты)" onPress={() => router.push(`/child/${child.id}/quiz`)} />}>
+        <T v="h1">{`${child.name}, ${ageLabel(age)}`}</T>
+        <T>Тест ещё не пройден. Пока советы подбираются только по возрасту. Ответьте на 12 вопросов — и схемы подстроятся под характер.</T>
+      </Screen>
+    );
+  }
+
+  const title = portrait(child.traits, child.gender);
   return (
-    <Screen>
-      <Stack.Screen options={{ title: child.name }} />
-      <Text style={font.h1}>
-        {child.name}, {age} {plural(age, 'год', 'года', 'лет')}
-      </Text>
+    <Screen
+      footer={
+        <Button
+          title={fresh ? 'Смотреть подобранные схемы' : 'К подборке'}
+          onPress={goHome}
+        />
+      }
+    >
+      <View style={{ backgroundColor: colors.primary, borderRadius: radius.xxl, padding: space.xl, gap: 8 }}>
+        <T v="smallBold" style={{ color: colors.primarySoft }}>
+          {`${fresh ? 'Портрет готов · ' : ''}${child.name}, ${ageLabel(age)}`}
+        </T>
+        <T v="h1" style={{ color: colors.primaryText }}>
+          {title.charAt(0).toUpperCase() + title.slice(1)}
+        </T>
+        <T style={{ color: colors.primaryText }}>{portraitDescription(child.traits, child.name)}</T>
+      </View>
 
-      {child.traits ? (
-        <>
-          <Body style={{ marginTop: space.sm }}>
-            {child.gender === 'girl' ? 'Она' : 'Он'}: <Text style={{ fontWeight: '700' }}>{portrait(child.traits, child.gender)}</Text>
-          </Body>
-          <SectionTitle>Профиль темперамента</SectionTitle>
-          <Card>
-            {TRAIT_KEYS.map((key) => (
-              <TraitBar key={key} trait={key} value={child.traits![key]} />
-            ))}
-          </Card>
-          <Muted>
-            Темперамент — врождённые особенности, а не «хорошо» или «плохо». Схемы в приложении подстраиваются под
-            эти шкалы.
-          </Muted>
+      <View style={{ backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: space.lg, gap: 14 }}>
+        {TRAIT_KEYS.map((k) => (
+          <TraitScale key={k} trait={k} value={child.traits![k]} />
+        ))}
+      </View>
 
-          <SectionTitle>Подходит в первую очередь</SectionTitle>
-          {recommend(PLAYBOOKS, age, child.traits, 3).map((p) => (
-            <Card key={p.id} onPress={() => router.push(`/playbook/${p.id}`)}>
-              <Text style={font.h3}>{p.title}</Text>
-              <Muted>{p.summary}</Muted>
-            </Card>
-          ))}
-          <Button title="Пройти тест заново" variant="secondary" onPress={() => router.push(`/child/${child.id}/quiz`)} />
-        </>
-      ) : (
-        <>
-          <Body style={{ marginVertical: space.lg }}>
-            Тест из 12 вопросов покажет, какой у ребёнка темперамент, и советы станут точнее.
-          </Body>
-          <Button title="Пройти тест" onPress={() => router.push(`/child/${child.id}/quiz`)} />
-        </>
-      )}
-      <Button title="Удалить профиль" variant="ghost" onPress={confirmRemove} />
+      <T v="small">
+        Это подсказка, а не диагноз. Характер не хороший и не плохой — под него просто подбираются разные подходы.
+      </T>
+      <Button title="Перепройти тест" variant="ghost" onPress={() => router.push(`/child/${child.id}/quiz`)} />
     </Screen>
   );
 }

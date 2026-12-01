@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import type { Checkin, Child, Gender, Outcome, Review, Traits, Trial } from '../domain/types';
+import { todayISO } from '../domain/trials';
+import type { Checkin, Child, Gender, Outcome, ReminderSettings, Review, Settings, Traits, Trial } from '../domain/types';
 import { localReviewsRepository, type ReviewsRepository } from './reviewsRepository';
 
 const STORAGE_KEY = 'kluchik/state/v1';
@@ -10,28 +11,15 @@ interface PersistedState {
   children: Child[];
   activeChildId: string | null;
   trials: Trial[];
+  settings: Settings;
 }
 
-const EMPTY: PersistedState = { children: [], activeChildId: null, trials: [] };
+export const DEFAULT_SETTINGS: Settings = { reminder: { enabled: true, hour: 20, minute: 0 } };
+
+const EMPTY: PersistedState = { children: [], activeChildId: null, trials: [], settings: DEFAULT_SETTINGS };
 
 export function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-export function todayISO(now: Date = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-/** 1-based day number of a trial (day 1 = the day it started). */
-export function trialDay(trial: Trial, now: Date = new Date()): number {
-  const start = new Date(trial.startedAt);
-  start.setHours(0, 0, 0, 0);
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  return Math.floor((today.getTime() - start.getTime()) / 86_400_000) + 1;
 }
 
 interface AppStore {
@@ -40,12 +28,15 @@ interface AppStore {
   activeChild: Child | null;
   trials: Trial[];
   reviews: Review[];
-  addChild(input: { name: string; gender: Gender; birthYear: number }): Child;
+  settings: Settings;
+  addChild(input: { name: string; gender: Gender | null; birthYear: number }): Child;
+  updateChild(childId: string, patch: { name?: string; gender?: Gender | null; birthYear?: number }): void;
+  setReminder(patch: Partial<ReminderSettings>): void;
   setChildTraits(childId: string, traits: Traits): void;
   setActiveChild(childId: string): void;
   removeChild(childId: string): void;
   startTrial(playbookId: string, childId: string): Trial;
-  checkin(trialId: string, mood: Checkin['mood'], note?: string): void;
+  checkin(trialId: string, mood: Checkin['mood'], note?: string, date?: string): void;
   abandonTrial(trialId: string): void;
   submitReview(input: {
     trialId?: string;
@@ -78,7 +69,14 @@ export function AppStoreProvider({
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw && !cancelled) setState({ ...EMPTY, ...(JSON.parse(raw) as PersistedState) });
+        if (raw && !cancelled) {
+          const parsed = JSON.parse(raw) as Partial<PersistedState>;
+          setState({
+            ...EMPTY,
+            ...parsed,
+            settings: { ...DEFAULT_SETTINGS, ...parsed.settings, reminder: { ...DEFAULT_SETTINGS.reminder, ...parsed.settings?.reminder } },
+          });
+        }
       } catch {
         // Corrupt or unavailable storage: start fresh rather than crash.
       }
@@ -110,6 +108,14 @@ export function AppStoreProvider({
     return child;
   }, []);
 
+  const updateChild = useCallback<AppStore['updateChild']>((childId, patch) => {
+    setState((s) => ({ ...s, children: s.children.map((c) => (c.id === childId ? { ...c, ...patch } : c)) }));
+  }, []);
+
+  const setReminder = useCallback<AppStore['setReminder']>((patch) => {
+    setState((s) => ({ ...s, settings: { ...s.settings, reminder: { ...s.settings.reminder, ...patch } } }));
+  }, []);
+
   const setChildTraits = useCallback<AppStore['setChildTraits']>((childId, traits) => {
     setState((s) => ({ ...s, children: s.children.map((c) => (c.id === childId ? { ...c, traits } : c)) }));
   }, []);
@@ -122,6 +128,7 @@ export function AppStoreProvider({
     setState((s) => {
       const remaining = s.children.filter((c) => c.id !== childId);
       return {
+        ...s,
         children: remaining,
         activeChildId: s.activeChildId === childId ? (remaining[0]?.id ?? null) : s.activeChildId,
         trials: s.trials.filter((t) => t.childId !== childId),
@@ -135,13 +142,12 @@ export function AppStoreProvider({
     return trial;
   }, []);
 
-  const checkin = useCallback<AppStore['checkin']>((trialId, mood, note) => {
-    const date = todayISO();
+  const checkin = useCallback<AppStore['checkin']>((trialId, mood, note, date = todayISO()) => {
     setState((s) => ({
       ...s,
       trials: s.trials.map((t) =>
         t.id === trialId
-          ? { ...t, checkins: [...t.checkins.filter((c) => c.date !== date), { date, mood, note }] }
+          ? { ...t, checkins: [...t.checkins.filter((c) => c.date !== date), { date, mood, note: note?.trim() || undefined }] }
           : t,
       ),
     }));
@@ -189,7 +195,10 @@ export function AppStoreProvider({
       activeChild,
       trials: state.trials,
       reviews,
+      settings: state.settings,
       addChild,
+      updateChild,
+      setReminder,
       setChildTraits,
       setActiveChild,
       removeChild,
@@ -198,7 +207,7 @@ export function AppStoreProvider({
       abandonTrial,
       submitReview,
     };
-  }, [state, reviews, hydrated, addChild, setChildTraits, setActiveChild, removeChild, startTrial, checkin, abandonTrial, submitReview]);
+  }, [state, reviews, hydrated, addChild, updateChild, setReminder, setChildTraits, setActiveChild, removeChild, startTrial, checkin, abandonTrial, submitReview]);
 
   return <Ctx.Provider value={value}>{node}</Ctx.Provider>;
 }

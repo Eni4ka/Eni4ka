@@ -4,8 +4,9 @@ import { describe, it } from 'node:test';
 
 import { PLAYBOOKS, SITUATIONS } from '../content';
 import { computeStats, ratingsFor } from './ratings';
-import { recommend, temperamentRelevance, tipsForChild } from './recommend';
-import { QUIZ, TRAIT_KEYS, isSimilar, portrait, scoreQuiz } from './temperament';
+import { reasonForChild, recommend, temperamentRelevance, tipsForChild } from './recommend';
+import { QUIZ, TRAIT_KEYS, isSimilar, portrait, portraitDescription, scoreQuiz } from './temperament';
+import { trialDay, trialStatus } from './trials';
 import type { Review, Traits } from './types';
 
 const flat = (v: number): Traits =>
@@ -152,5 +153,67 @@ describe('content integrity', () => {
     for (const s of SITUATIONS) {
       assert.ok(PLAYBOOKS.some((p) => p.situationId === s.id), s.id);
     }
+  });
+});
+
+describe('trials', () => {
+  const start = new Date(2026, 11, 1, 10, 0).toISOString();
+  const trial = (checkins: { date: string; mood: 'good' | 'ok' | 'bad' }[] = []) => ({
+    id: 't',
+    playbookId: 'p',
+    childId: 'c',
+    startedAt: start,
+    checkins,
+  });
+
+  it('counts days from the start date', () => {
+    assert.equal(trialDay(trial(), new Date(2026, 11, 1, 23, 0)), 1);
+    assert.equal(trialDay(trial(), new Date(2026, 11, 4, 8, 0)), 4);
+  });
+
+  it('builds a day strip and spots missed days', () => {
+    const st = trialStatus(
+      trial([
+        { date: '2026-12-01', mood: 'bad' },
+        { date: '2026-12-03', mood: 'good' },
+      ]),
+      14,
+      new Date(2026, 11, 4, 12, 0),
+    );
+    assert.deepEqual(st.cells.slice(0, 5), ['bad', 'missed', 'good', 'today', 'future']);
+    assert.equal(st.day, 4);
+    assert.equal(st.checkedToday, false);
+    assert.equal(st.canFillYesterday, false);
+    assert.equal(st.due, false);
+    assert.deepEqual(st.counts, { good: 1, ok: 0, bad: 1 });
+  });
+
+  it('becomes due after the last day', () => {
+    const st = trialStatus(trial(), 7, new Date(2026, 11, 9, 12, 0));
+    assert.equal(st.due, true);
+    assert.equal(st.day, 7);
+  });
+
+  it('allows filling in a missed yesterday', () => {
+    const st = trialStatus(trial([{ date: '2026-12-01', mood: 'ok' }]), 14, new Date(2026, 11, 3, 9, 0));
+    assert.equal(st.canFillYesterday, true);
+  });
+});
+
+describe('portrait texts', () => {
+  it('describes pronounced traits and what helps', () => {
+    const text = portraitDescription(
+      { activity: 5, intensity: 4.5, adaptability: 3, sensitivity: 3, persistence: 5, distractibility: 3 },
+      'Миша',
+    );
+    assert.match(text, /^Миша /);
+    assert.match(text, /Легче, когда/);
+  });
+
+  it('explains why a playbook fits', () => {
+    const p = PLAYBOOKS.find((x) => x.id === 'tantrums-calm-container')!;
+    assert.match(reasonForChild(p, null), /по возрасту/);
+    const reason = reasonForChild(p, { activity: 3, intensity: 5, adaptability: 3, sensitivity: 3, persistence: 5, distractibility: 3 });
+    assert.match(reason, /бурные эмоции/);
   });
 });

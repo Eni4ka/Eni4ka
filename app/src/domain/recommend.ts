@@ -43,3 +43,22 @@ export function tipsForChild(playbook: Playbook, traits: Traits | null): { trait
   }
   return result;
 }
+
+/** Short phrases for why a playbook fits a pronounced trait. */
+export const TRAIT_REASON: Record<(typeof TRAIT_KEYS)[number], { high: string; low: string }> = {
+  activity: { high: 'много двигается', low: 'любит спокойный темп' },
+  intensity: { high: 'бурные эмоции', low: 'тихо выражает недовольство' },
+  adaptability: { high: 'легко переключается', low: 'долго привыкает к новому' },
+  sensitivity: { high: 'остро реагирует', low: 'не замечает мелочей' },
+  persistence: { high: 'упорство', low: 'легко сдаётся' },
+  distractibility: { high: 'легко отвлекается', low: 'глубоко увлекается' },
+};
+
+/** «Учитывает: бурные эмоции, упорство» — or a plain age fit when there is no temperament match. */
+export function reasonForChild(playbook: Playbook, traits: Traits | null): string {
+  const tips = tipsForChild(playbook, traits);
+  if (!traits) return 'Подходит по возрасту';
+  if (tips.length === 0) return 'Подходит по возрасту';
+  const words = tips.slice(0, 2).map((t) => TRAIT_REASON[t.trait][traitLevel(traits[t.trait]) === 'high' ? 'high' : 'low']);
+  return `Учитывает: ${words.join(', ')}`;
+}

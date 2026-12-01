@@ -1,0 +1,72 @@
+name: Android demo APK
+
+# Builds an installable demo APK of the «Ключик» app and publishes it as a GitHub release.
+on:
+  push:
+    branches: [ccr-fddc5f2c-qmtedw]
+    paths: ['app/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and unit tests
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build release APK
+        working-directory: app/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk kluchik-demo.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kluchik-demo-apk
+          path: app/kluchik-demo.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="demo-${{ github.run_number }}"
+          gh release create "$TAG" kluchik-demo.apk \
+            --target "${{ github.sha }}" \
+            --prerelease \
+            --title "Ключик — демо APK №${{ github.run_number }}" \
+            --notes "Демо-сборка для проверки на телефоне. Установка: скачайте kluchik-demo.apk на Android и откройте файл (разрешите установку из этого источника). Данные хранятся только на телефоне."

@@ -27,3 +27,17 @@ export function getPlaybook(id: string): Playbook | undefined {
 export function playbooksForSituation(situationId: string): Playbook[] {
   return PLAYBOOKS.filter((p) => p.situationId === situationId);
 }
+
+/** Short situation names for tiles and labels. */
+export const SHORT_SITUATION: Record<string, string> = {
+  tantrums: 'Истерики',
+  siblings: 'Ссоры детей',
+  listening: 'Не слушается',
+  morning: 'Утренние сборы',
+  bedtime: 'Укладывание',
+  screens: 'Гаджеты',
+  homework: 'Уроки',
+  chores: 'Уборка',
+  aggression: 'Дерётся, кусается',
+  shyness: 'Страх нового',
+};

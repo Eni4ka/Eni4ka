@@ -14,7 +14,8 @@ export type Gender = 'boy' | 'girl';
 export interface Child {
   id: string;
   name: string;
-  gender: Gender;
+  /** Optional: only used for grammar (спокойный / спокойная). */
+  gender: Gender | null;
   birthYear: number;
   /** Null until the temperament quiz is completed. */
   traits: Traits | null;
@@ -110,4 +111,14 @@ export interface Review {
   createdAt: string;
   /** True for reviews written on this device. */
   isMine?: boolean;
+}
+
+export interface ReminderSettings {
+  enabled: boolean;
+  hour: number;
+  minute: number;
+}
+
+export interface Settings {
+  reminder: ReminderSettings;
 }

@@ -123,7 +123,7 @@ function feminine(word: string): string {
 }
 
 /** Short human portrait from the two most pronounced traits, e.g. «энергичный и настойчивый». */
-export function portrait(traits: Traits, gender: Gender = 'boy'): string {
+export function portrait(traits: Traits, gender: Gender | null = 'boy'): string {
   const ranked = TRAIT_KEYS.map((key) => ({ key, strength: Math.abs(traits[key] - 3), value: traits[key] }))
     .filter((t) => t.strength >= 0.75)
     .sort((a, b) => b.strength - a.strength)
@@ -146,4 +146,37 @@ export function isSimilar(a: Traits | null, b: Traits | null): boolean {
 
 export function ageFromBirthYear(birthYear: number, now: Date = new Date()): number {
   return Math.max(0, now.getFullYear() - birthYear);
+}
+
+const TRAIT_SENTENCE: Record<TraitKey, { high: string; low: string }> = {
+  activity: { high: 'много двигается и быстро устаёт сидеть на месте', low: 'любит спокойные занятия и свой темп' },
+  intensity: { high: 'ярко показывает эмоции — и радость, и злость', low: 'реагирует сдержанно, недовольство легко не заметить' },
+  adaptability: { high: 'легко привыкает к новому', low: 'долго привыкает к новым людям и переменам' },
+  sensitivity: { high: 'остро замечает звуки, ткани и тон голоса', low: 'спокойно переносит шум и неудобства' },
+  persistence: { high: 'долго добивается того, чего хочет', low: 'легко отступает, если что-то не получается' },
+  distractibility: { high: 'легко отвлекается на всё вокруг', low: 'глубоко погружается в занятие' },
+};
+
+const TRAIT_HELPS: Record<TraitKey, { high: string; low: string }> = {
+  activity: { high: 'есть движение', low: 'не торопят' },
+  intensity: { high: 'взрослый остаётся спокойным', low: 'чувства замечают и называют' },
+  adaptability: { high: 'есть разнообразие', low: 'о переменах предупреждают заранее' },
+  sensitivity: { high: 'вокруг тихо и мягко', low: 'правила говорят прямо' },
+  persistence: { high: 'дают выбор из двух вариантов', low: 'хвалят за усилия' },
+  distractibility: { high: 'просьбы короткие и по одной', low: 'дают время закончить начатое' },
+};
+
+/** Two short sentences: what the child is like and what makes things easier. */
+export function portraitDescription(traits: Traits, name: string): string {
+  const ranked = TRAIT_KEYS.map((key) => ({ key, strength: Math.abs(traits[key] - 3), level: traits[key] > 3 ? ('high' as const) : ('low' as const) }))
+    .filter((t) => t.strength >= 0.75)
+    .sort((a, b) => b.strength - a.strength)
+    .slice(0, 3);
+  if (ranked.length === 0) {
+    return `${name}: без ярких крайностей, характер уравновешенный. Подойдут схемы по возрасту.`;
+  }
+  const facts = ranked.map((t) => TRAIT_SENTENCE[t.key][t.level]);
+  const helps = ranked.map((t) => TRAIT_HELPS[t.key][t.level]);
+  const first = facts.length > 1 ? `${facts.slice(0, -1).join(', ')} и ${facts[facts.length - 1]}` : facts[0];
+  return `${name} ${first}. Легче, когда ${helps.join(', ')}.`;
 }
